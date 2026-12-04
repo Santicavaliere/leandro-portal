@@ -215,6 +215,70 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
+		<script>
+
+			(function () {
+			function iniciarPantallaCompleta() {
+				if (document.getElementById('btn-pantalla-completa')) return;
+
+				var btn = document.createElement('button');
+				btn.id = 'btn-pantalla-completa';
+				btn.textContent = '⛶ Pantalla completa';
+				btn.style.cssText = 'position:fixed;top:8px;right:8px;z-index:9999;padding:6px 10px;background:rgba(15,15,25,0.88);color:#ffd866;border:1px solid #ffd866;border-radius:4px;font-family:sans-serif;font-size:12px;cursor:pointer;';
+
+				var yaEntroUnaVez = false;
+
+				function esCelular() {
+				return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+				}
+
+				function estaEnFullscreen() {
+				return !!(document.fullscreenElement || document.webkitFullscreenElement);
+				}
+
+				function actualizarBoton() {
+				btn.style.display = (esCelular() && !estaEnFullscreen()) ? 'block' : 'none';
+				}
+
+				function activarFullscreen() {
+				var el = document.documentElement;
+				var req = el.requestFullscreen || el.webkitRequestFullscreen;
+				if (req && !estaEnFullscreen()) {
+					Promise.resolve(req.call(el)).then(function () {
+					yaEntroUnaVez = true;
+					if (screen.orientation && screen.orientation.lock) {
+						screen.orientation.lock('landscape').catch(function () {});
+					}
+					actualizarBoton();
+					}).catch(function () {});
+				}
+				}
+
+				btn.addEventListener('click', function (e) {
+				e.stopPropagation();
+				activarFullscreen();
+				});
+
+				window.addEventListener('touchend', function () {
+				if (esCelular() && !yaEntroUnaVez && !estaEnFullscreen()) {
+					activarFullscreen();
+				}
+				}, { capture: true, passive: true });
+
+				document.addEventListener('fullscreenchange', actualizarBoton);
+				document.addEventListener('webkitfullscreenchange', actualizarBoton);
+
+				document.body.appendChild(btn);
+				actualizarBoton();
+			}
+
+			if (document.readyState === 'loading') {
+				document.addEventListener('DOMContentLoaded', iniciarPantallaCompleta);
+			} else {
+				iniciarPantallaCompleta();
+			}
+			})();
+		</script>
 	</body>
 </html>
 
